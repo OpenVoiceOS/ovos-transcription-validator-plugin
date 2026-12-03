@@ -5,19 +5,17 @@ from collections import defaultdict
 from typing import List, Optional, Tuple, Union, Dict
 
 import requests
-from langcodes import tag_distance
 from ovos_bus_client.message import Message
 from ovos_bus_client.session import Session, SessionManager
 from ovos_config import Configuration
 from ovos_plugin_manager.templates.transformers import UtteranceTransformer
+from ovos_spec_tools import lang_distance
 from ovos_utils.bracket_expansion import expand_template
 from ovos_utils.lang import standardize_lang_tag
 from ovos_utils.list_utils import deduplicate_list, flatten_list
 from ovos_utils.log import LOG
 
-# The largest language distance that still counts as a usable match. langcodes
-# gives exactly 10 to a specific language measured against its more-commonly-used
-# macrolanguage tag, such as "arz" against "ar", so the bound is inclusive.
+# The largest language distance that still counts as a usable match (inclusive).
 MAX_LANG_DISTANCE = 10
 
 # Default prompt for LLM validation
@@ -61,6 +59,9 @@ Answer:"""
 
 # Constant for the cancel word used when a mistranscription is detected
 MISTRANSCRIPTION_CANCEL_WORD = "[MISTRANSCRIPTION]"
+# cancel_reason is the OVOS-TRANSFORM-1 §8.1 key; cancel_word is the older one
+CANCEL_CONTEXT = {"canceled": True, "cancel_reason": "transcription_invalid",
+                  "cancel_word": MISTRANSCRIPTION_CANCEL_WORD}
 
 
 class TranscriptionValidatorPlugin(UtteranceTransformer):
@@ -132,7 +133,7 @@ class TranscriptionValidatorPlugin(UtteranceTransformer):
         """
         Retrieves a random dialog string for a given name and language.
         It attempts to find the closest matching language if an exact match
-        is not available, using `langcodes.tag_distance`.
+        is not available, using `ovos_spec_tools.lang_distance`.
 
         Args:
             name (str): The name of the dialog (e.g., "say_again").
@@ -147,14 +148,11 @@ class TranscriptionValidatorPlugin(UtteranceTransformer):
         min_distance: float = float('inf')
 
         for available_lang in self.dialogs[name]:
-            distance = tag_distance(standardized_lang, available_lang)
+            distance = lang_distance(standardized_lang, available_lang)
             if distance < min_distance:
                 min_distance = distance
                 best_match_lang = available_lang
 
-        # A distance of MAX_LANG_DISTANCE or less is a usable match; the
-        # bound is inclusive, because langcodes gives exactly 10 to a language
-        # measured against its macrolanguage tag.
         if best_match_lang and min_distance <= MAX_LANG_DISTANCE:
             dialogs = self.dialogs[name].get(best_match_lang)
             if dialogs:
@@ -322,9 +320,9 @@ class TranscriptionValidatorPlugin(UtteranceTransformer):
         Returns:
             Tuple[List[str], dict]: A tuple containing:
                                     - A filtered list of utterances (empty if canceled).
-                                    - A dictionary with metadata, including 'canceled'
-                                      (True if the utterance was rejected) and
-                                      'cancel_word' (reason for cancellation).
+                                    - For a rejected utterance, 'canceled' (True),
+                                      'cancel_reason' ("transcription_invalid") and
+                                      'cancel_word' ("[MISTRANSCRIPTION]"); else empty.
         """
         context = context or {}
         lang: str
@@ -371,7 +369,7 @@ class TranscriptionValidatorPlugin(UtteranceTransformer):
                                            "listen": True,
                                            "lang": standardized_lang}))
                     # Return metadata similar to ovos-utterance-cancel-plugin
-                    return [], {"canceled": True, "cancel_word": MISTRANSCRIPTION_CANCEL_WORD}
+                    return [], dict(CANCEL_CONTEXT)
                 else:
                     # If reprompt dialog is missing for the language, play error sound
                     LOG.warning(f"No 'say_again' dialog found for language '{standardized_lang}'. Playing error sound.")
@@ -388,7 +386,7 @@ class TranscriptionValidatorPlugin(UtteranceTransformer):
                                       {"uri": sound_uri}))
 
             # Return metadata similar to ovos-utterance-cancel-plugin
-            return [], {"canceled": True, "cancel_word": MISTRANSCRIPTION_CANCEL_WORD}
+            return [], dict(CANCEL_CONTEXT)
         elif is_valid is None:
             # LLM API call failed, log and proceed as if valid (or handle differently based on policy)
             LOG.error("LLM validation failed due to API error. Treating utterance as valid.")

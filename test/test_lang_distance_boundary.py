@@ -3,7 +3,7 @@ import unittest
 
 from ovos_transcription_validator import TranscriptionValidatorPlugin
 
-MACROLANGUAGE_PAIRS = [("arz", "ar"), ("wuu", "zh")]
+MACROLANGUAGE_PAIRS = [("arz", "ar"), ("cmn", "zh")]
 REGIONAL_PAIRS = [("ar-SA", "ar"), ("en-AU", "en-GB"), ("pt-BR", "pt-PT")]
 UNRELATED_PAIRS = [("en", "zh"), ("es", "fr"), ("fr-CH", "de-CH"), ("af", "nl")]
 
