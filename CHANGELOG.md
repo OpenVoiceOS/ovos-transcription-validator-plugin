@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.6a1](https://github.com/OpenVoiceOS/ovos-transcription-validator-plugin/tree/0.1.6a1) (2026-12-23)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-transcription-validator-plugin/compare/0.1.5a1...0.1.6a1)
+
+**Merged pull requests:**
+
+- fix: ship each locale once, so uv installs the wheel on macOS [\#27](https://github.com/OpenVoiceOS/ovos-transcription-validator-plugin/pull/27) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.1.5a1](https://github.com/OpenVoiceOS/ovos-transcription-validator-plugin/tree/0.1.5a1) (2026-12-23)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-transcription-validator-plugin/compare/0.1.4a2...0.1.5a1)
