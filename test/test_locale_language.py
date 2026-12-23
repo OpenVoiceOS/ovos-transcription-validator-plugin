@@ -13,7 +13,7 @@ SPANISH = {"lo", "la", "no", "de", "por", "favor", "siento", "puedes",
 BASQUE = {"ez", "dut", "dezakezu", "barkatu", "errepika", "mesedez",
           "berriro", "hartu", "galdera", "esan", "zure", "ulertu", "galdu"}
 
-LOCALES = {"es-ES": SPANISH, "es-es": SPANISH, "eu-ES": BASQUE, "eu-es": BASQUE}
+LOCALES = {"es-ES": SPANISH, "eu-ES": BASQUE}
 TRANSLATIONS = {"es-es": SPANISH, "eu-es": BASQUE}
 
 

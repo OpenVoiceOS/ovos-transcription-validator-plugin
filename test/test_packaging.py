@@ -24,14 +24,13 @@ class TestPackaging(unittest.TestCase):
         self.assertIs(TranscriptionValidatorPlugin, found[0].load())
 
     def test_the_package_ships_the_locale_dialogs(self):
-        # The setup.py wheel shipped one say_again.dialog in each of 24
-        # locale directories. Run against an installed wheel, this fails when
-        # the wheel leaves the package data out.
+        # 13 languages, one folder each. Run against an installed wheel, this
+        # fails when the wheel leaves the package data out.
         locale = files("ovos_transcription_validator") / "locale"
         self.assertTrue(locale.is_dir())
         dialogs = [lang for lang in locale.iterdir()
                    if (lang / "say_again.dialog").is_file()]
-        self.assertEqual(24, len(dialogs))
+        self.assertEqual(13, len(dialogs))
 
 
 if __name__ == "__main__":
