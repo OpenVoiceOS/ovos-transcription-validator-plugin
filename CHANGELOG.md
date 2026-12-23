@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.4a2](https://github.com/OpenVoiceOS/ovos-transcription-validator-plugin/tree/0.1.4a2) (2026-12-23)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-transcription-validator-plugin/compare/0.1.4a1...0.1.4a2)
+
+**Merged pull requests:**
+
+- build: move packaging to pyproject.toml [\#22](https://github.com/OpenVoiceOS/ovos-transcription-validator-plugin/pull/22) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.1.4a1](https://github.com/OpenVoiceOS/ovos-transcription-validator-plugin/tree/0.1.4a1) (2026-11-03)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-transcription-validator-plugin/compare/0.1.3a2...0.1.4a1)
