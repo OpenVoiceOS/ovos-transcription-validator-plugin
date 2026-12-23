@@ -1,95 +1,95 @@
 # OVOS Transcription Validator Plugin
 
-This plugin is a [utterance transformer](https://openvoiceos.com) for OVOS. It uses an OpenAI-compatible large language model (LLM) to check speech-to-text (STT) transcriptions before your voice assistant processes them.
+<!-- agent-hint
+covers: what the plugin does, how to install it and how to configure it
+source: ovos_transcription_validator/__init__.py, pyproject.toml
+generated: no
+verify: python3 docs/check_examples.py
+see: docs/index.md
+-->
 
-The plugin filters out garbled, nonsensical, or incomplete utterances. This reduces confusion and improves the accuracy of downstream skills.
+This [OpenVoiceOS](https://github.com/OpenVoiceOS) utterance transformer asks a large language model (LLM) if a speech-to-text (STT) transcription is valid.
+OpenVoiceOS stops an utterance that the plugin rejects, before intent matching.
+The LLM must be on a server with an OpenAI-compatible API.
 
----
+**With no settings, the plugin sends each transcription to `https://llama.smartgic.io/v1`.**
+Set `api_url` to select your own server.
 
-## Features
-
-- Validates transcriptions in multiple languages.
-- Works with OpenAI-compatible LLMs (for example, the OpenAI API, Ollama, or a custom server).
-- Filters out invalid utterances before the assistant processes them.
-- Plays an error sound or shows a dialog when it rejects an utterance.
-- Supports per-request configuration overrides.
-
----
-
-## How It Works
-
-1. The plugin receives an STT transcription and a language code.
-2. It sends a structured prompt with examples to the configured OpenAI-compatible LLM API.
-3. The LLM answers `True` (valid) or `False` (invalid).
-4. If the LLM answers `False`, the plugin cancels the utterance. It also triggers a dialog prompt or an error sound if you configure one.
-
----
-
-## Installation
+## Install
 
 ```bash
-pip install ovos-transcription-validator-plugin
+uv pip install --prerelease=allow ovos-transcription-validator-plugin
 ```
 
----
+Use `--prerelease=allow`.
+The stable release 0.1.0 does not match these pages: for example, it has no `da-DK` and no `sv-SE` prompts.
+Install the plugin in the environment that runs `ovos-core`, add the configuration, and restart OpenVoiceOS.
 
 ## Configuration
 
-Add the plugin to the `utterance_transformers` section of your `mycroft.conf`.
-
-By default, the plugin uses `https://llama.smartgic.io/v1` with the `qwen2.5:7b` model and a placeholder API key `sk-xxxx`.
+Add the two blocks to `mycroft.conf`.
+Replace the URL and the key with the values of your server.
 
 ```json
 {
   "utterance_transformers": {
-    "ovos-transcription-validator-plugin": {
-      "api_url": "https://llama.smartgic.io/v1",
-      "api_key": "sk-xxxx",
-      "model": "qwen2.5:7b",
-      "prompt_template_system": "/path/to/system_template.txt",
-      "prompt_template_user": "/path/to/user_template.txt",
-      "error_sound": true,
-      "mode": "ignore"
+    "ovos-transcription-validator-plugin": {},
+    "ovos-transcription-validator": {
+      "api_url": "https://llm.example.org/v1",
+      "api_key": "YOUR_KEY",
+      "mode": "reprompt"
     }
   }
 }
 ```
 
----
+The two names have different functions:
 
-### Available Settings
+- `ovos-transcription-validator-plugin` is the entry point name. This block loads the plugin. `"active": false` in this block turns the plugin off.
+- `ovos-transcription-validator` holds the settings. The plugin does not read its settings from the other block.
 
-| Key                     | Description                                                                                             | Default Value                 |
-|:------------------------|:----------------------------------------------------------------------------------------------------------|:-------------------------------|
-| api_url                 | The URL of your OpenAI-compatible LLM API endpoint.                                                        | https://llama.smartgic.io/v1   |
-| api_key                 | Your API key for the LLM service. Set it to null, or omit it, if the service needs no key (some local Ollama setups). | sk-xxxx (placeholder)          |
-| model                   | The name of the LLM model to use (for example, qwen2.5:7b, gpt-3.5-turbo, or gemma3:1b).                    | qwen2.5:7b                     |
-| prompt_template_system  | Path to a .txt file that overrides the default system prompt for the LLM. Optional.                        | (internal default)             |
-| prompt_template_user    | Path to a .txt file that overrides the default user prompt template for the LLM. Optional.                 | (internal default)             |
-| error_sound             | Set to true to play a sound on error, false to disable it, or give a string path to a custom sound file.   | false                          |
-| mode                    | Set to reprompt to ask the user to repeat the utterance, or ignore to cancel the invalid input silently.    | ignore                         |
-| max_tokens              | The maximum number of tokens in the LLM's response.                                                         | 3                               |
-| temperature             | The LLM generation temperature. Lower values (for example, 0.0) make the output more deterministic, which suits True/False responses. | 0.0                             |
-| top_p                   | The LLM sampling parameter.                                                                                 | 0.2                             |
-| stop_token              | A list of strings that stop the LLM from generating further tokens when it encounters them.                 | ["\n", " "]                    |
-| api_timeout             | The timeout, in seconds, for the LLM API request.                                                           | 10                              |
+ovos-core can log a warning that `ovos-transcription-validator` is not installed.
+The plugin reads the settings from that block all the same.
 
----
+| Key | Default | Effect |
+| :--- | :--- | :--- |
+| `api_url` | `"https://llama.smartgic.io/v1"` | Base URL of the API. The plugin adds `/chat/completions`. |
+| `api_key` | `"sk-xxxx"` | Key that the plugin sends as a `Bearer` token. Set `null` or `""` to send no key. |
+| `model` | `"qwen2.5:7b"` | Model name. The server must have this model. |
+| `mode` | `"ignore"` | `"reprompt"` speaks a request to repeat. `"ignore"` speaks nothing. |
+| `error_sound` | `false` | In `ignore` mode, `true` plays the error sound. A string is the URI of a different sound. |
+| `prompt_template_system` | not set | Path of a file that replaces the system prompt. |
+| `prompt_template_user` | not set | Path of a file that replaces the user prompt. |
+| `max_tokens` | `3` | Sent to the API as `max_tokens`. |
+| `temperature` | `0.0` | Sent to the API as `temperature`. |
+| `top_p` | `0.2` | Sent to the API as `top_p`. |
+| `frequency_penalty` | `0` | Sent to the API as `frequency_penalty`. |
+| `presence_penalty` | `0` | Sent to the API as `presence_penalty`. |
+| `stop_token` | `["\n", " "]` | Sent to the API as `stop`. |
+| `api_timeout` | `10` | Timeout of the request, in seconds. |
 
-## Requirements & Notes
+## What happens
 
-- You need an OpenAI-compatible LLM API endpoint, for example the [OpenAI API](https://platform.openai.com/), [Ollama](https://ollama.ai) running locally, or another custom server.
-- The model you configure must already be available on your chosen LLM server.
-- The plugin adapts to different languages based on the LLM's capabilities and training.
+The plugin keeps the utterance when the reply of the model is `True`, in any letter case.
+It rejects the utterance for any other reply.
+It keeps the utterance when the request fails.
 
----
+For example, the default prompt tells the model that `Play the next song.` is valid.
+It tells the model that `Potato stop green light now yes.` is not valid.
 
-## Related Projects
+## Documentation
 
-- [OpenVoiceOS](https://github.com/OpenVoiceOS) — the org that maintains the OVOS core and the utterance transformer framework this plugin extends.
+| Page | What you get there |
+| :--- | :--- |
+| [Documentation index](docs/index.md) | The pages in reading order. |
+| [Validation](docs/validation.md) | What the plugin checks, the prompts and the return values. |
+| [Rejected utterances](docs/rejection.md) | Modes, sounds, bus messages and the languages of the spoken prompt. |
+| [Utterance transformers, OVOS technical manual](https://openvoiceos.github.io/beta-technical-manual/utterance-transformers/) | How OpenVoiceOS loads and runs transformers. |
 
----
+## Credits
 
-## Feedback & Contributions
+[TigreGotico](https://github.com/TigreGotico) is the author of this plugin.
 
-Found a bug or want to contribute? Open an issue or a pull request.
+## License
+
+[Apache-2.0](LICENSE)
