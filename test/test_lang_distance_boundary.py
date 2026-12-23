@@ -3,9 +3,11 @@ import unittest
 
 from ovos_transcription_validator import TranscriptionValidatorPlugin
 
-MACROLANGUAGE_PAIRS = [("arz", "ar"), ("wuu", "zh")]
+# linguatag: Cantonese is 10 from Chinese in Traditional script, and Wu is a
+# different language from Mandarin.
+MACROLANGUAGE_PAIRS = [("arz", "ar"), ("yue-HK", "zh-HK")]
 REGIONAL_PAIRS = [("ar-SA", "ar"), ("en-AU", "en-GB"), ("pt-BR", "pt-PT")]
-UNRELATED_PAIRS = [("en", "zh"), ("es", "fr"), ("fr-CH", "de-CH"), ("af", "nl")]
+UNRELATED_PAIRS = [("en", "zh"), ("es", "fr"), ("fr-CH", "de-CH"), ("af", "nl"), ("wuu", "zh")]
 
 
 def _dialog(requested: str, available: str):

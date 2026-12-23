@@ -14,9 +14,8 @@ from ovos_utils.bracket_expansion import expand_template
 from ovos_utils.list_utils import deduplicate_list, flatten_list
 from ovos_utils.log import LOG
 
-# The largest language distance that still counts as a usable match. A
-# specific language measured against its more-commonly-used macrolanguage tag,
-# such as "wuu" against "zh", is exactly 10, so the bound is inclusive.
+# The largest language distance that still counts as a usable match. The bound
+# is inclusive, because "yue-HK" against "zh-HK" is exactly 10.
 MAX_LANG_DISTANCE = 10
 
 # Default prompt for LLM validation
