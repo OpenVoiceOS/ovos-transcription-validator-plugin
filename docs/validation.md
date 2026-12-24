@@ -47,7 +47,7 @@ The plugin keeps the utterance and logs an error in these conditions:
 - The request reaches the timeout.
 - The server does not accept a connection.
 - The server returns an HTTP error status.
-- The reply holds an `error` field.
+- The reply holds an `error` object.
 - The reply has no `choices` entry with a message.
 
 ## The default prompts

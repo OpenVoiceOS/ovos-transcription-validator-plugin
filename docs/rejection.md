@@ -36,8 +36,9 @@ With a string, the sound is that URI.
 | `speak` | `utterance`, `listen` set to `true`, `lang` | `reprompt` mode, with a prompt for the language |
 | `mycroft.audio.play_sound` | `uri` | The plugin plays the error sound |
 
-The two messages carry no message context.
-They do not name the session or the client that sent the utterance.
+The plugin sends the two messages with no context from the utterance.
+The bus client of `ovos-core` adds its own session, which is the default session.
+The messages do not copy the session or the client of the utterance.
 
 ## Languages of the spoken prompt
 
